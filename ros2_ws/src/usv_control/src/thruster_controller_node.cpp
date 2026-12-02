@@ -4,6 +4,8 @@
 #include <nav_msgs/msg/odometry.hpp>
 #include <std_msgs/msg/bool.hpp>
 #include <std_msgs/msg/float32_multi_array.hpp>
+#include <chrono>
+#include <memory>
 #include "usv_control/thruster_controller.hpp"
 
 class ThrusterControllerNode : public rclcpp::Node {

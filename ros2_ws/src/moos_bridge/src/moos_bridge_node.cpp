@@ -3,6 +3,9 @@
 #include <geometry_msgs/msg/twist_stamped.hpp>
 #include <nav_msgs/msg/path.hpp>
 #include <usv_msgs/msg/mission_status.hpp>
+#include <chrono>
+#include <cmath>
+#include <memory>
 #include "moos_bridge/moos_interface.hpp"
 
 class MOOSBridgeNode : public rclcpp::Node {

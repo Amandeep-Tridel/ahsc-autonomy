@@ -1,4 +1,5 @@
 #include "usv_sensors/sensor_simulators.hpp"
+#include <algorithm>
 #include <cmath>
 #include <tf2/LinearMath/Quaternion.h>
 #include <tf2/LinearMath/Matrix3x3.h>

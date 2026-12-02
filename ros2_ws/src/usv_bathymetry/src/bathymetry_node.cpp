@@ -6,6 +6,8 @@
 #include <usv_msgs/msg/svp_data.hpp>
 #include <usv_msgs/msg/bathymetric_grid.hpp>
 #include <usv_msgs/msg/mission_status.hpp>
+#include <chrono>
+#include <memory>
 #include "usv_bathymetry/bathymetry_processor.hpp"
 
 class BathymetryNode : public rclcpp::Node {

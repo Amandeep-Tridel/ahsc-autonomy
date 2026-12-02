@@ -1,4 +1,5 @@
 #include "usv_bathymetry/bathymetry_processor.hpp"
+#include <cmath>
 
 namespace usv_bathymetry {
 

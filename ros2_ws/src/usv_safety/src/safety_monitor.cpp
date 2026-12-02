@@ -5,7 +5,10 @@
 #include <usv_msgs/msg/obstacle_array.hpp>
 #include <usv_msgs/msg/mission_status.hpp>
 #include <std_msgs/msg/bool.hpp>
+#include <chrono>
 #include <cmath>
+#include <cstdint>
+#include <memory>
 #include <vector>
 #include <string>
 

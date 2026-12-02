@@ -4,12 +4,14 @@ from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
 
 
 def generate_launch_description():
     use_sim_time = LaunchConfiguration("use_sim_time")
     enable_ardupilot = LaunchConfiguration("enable_ardupilot")
+    use_direct_thrusters = LaunchConfiguration("use_direct_thrusters")
 
     ekf_params = PathJoinSubstitution(
         [FindPackageShare("usv_navigation"), "config", "ekf_params.yaml"]
@@ -22,6 +24,7 @@ def generate_launch_description():
         [
             DeclareLaunchArgument("use_sim_time", default_value="true"),
             DeclareLaunchArgument("enable_ardupilot", default_value="true"),
+            DeclareLaunchArgument("use_direct_thrusters", default_value="false"),
             Node(
                 package="usv_vrx_integration",
                 executable="vrx_topic_bridge_node",
@@ -30,7 +33,9 @@ def generate_launch_description():
                     {
                         "use_sim_time": use_sim_time,
                         # Disable direct VRX thrust when ArduPilot SITL drives the Gazebo JSON backend
-                        "use_direct_thrusters": False,
+                        "use_direct_thrusters": ParameterValue(
+                            use_direct_thrusters, value_type=bool
+                        ),
                     }
                 ],
                 output="screen",

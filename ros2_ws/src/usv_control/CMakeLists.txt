@@ -40,11 +40,10 @@ install(TARGETS thruster_controller survey_controller
   RUNTIME DESTINATION lib/${PROJECT_NAME}
 )
 
-install(DIRECTORY
-  launch
-  config
-  include
-  DESTINATION share/${PROJECT_NAME}
-)
+foreach(_dir launch config include)
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_dir}")
+    install(DIRECTORY ${_dir} DESTINATION share/${PROJECT_NAME})
+  endif()
+endforeach()
 
 ament_package()

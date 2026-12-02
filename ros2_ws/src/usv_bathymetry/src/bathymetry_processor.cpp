@@ -3,6 +3,7 @@
 #include <cmath>
 #include <algorithm>
 #include <chrono>
+#include <limits>
 
 namespace usv_bathymetry {
 
