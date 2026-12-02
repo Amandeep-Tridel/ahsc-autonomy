@@ -1,0 +1,11 @@
+std_msgs/Header header
+float64[] ranges
+float64[] angles
+float64[] intensities
+float64[] quality_flags
+float64 sound_velocity
+float64 sample_rate
+uint32 num_beams
+float64 frequency
+float64 swath_angle
+float64[] beam_angles

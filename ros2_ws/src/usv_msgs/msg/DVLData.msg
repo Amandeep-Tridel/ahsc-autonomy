@@ -1,0 +1,11 @@
+std_msgs/Header header
+float64 altitude
+float64 velocity_x
+float64 velocity_y
+float64 velocity_z
+float64 velocity_bottom_x
+float64 velocity_bottom_y
+float64 velocity_bottom_z
+float64[] beam_ranges
+float32 figure_of_merit
+bool bottom_lock

@@ -1,0 +1,72 @@
+# ==============================================================================
+# AHSC Catamaran USV — ArduPilot Rover/Boat (4.5+) Frontseat Baseline Parameters
+# Platform: <6 m Series-Hybrid Catamaran, Twin Rim-Drive Electric Pods (No Rudder)
+# Architecture: Frontseat (ArduPilot) <-> Backseat (ROS 2 Jazzy via MAVLink2/DDS)
+# ==============================================================================
+
+# --- Frame & Propulsion Mixing (Differential Twin-Pod Boat) ---
+FRAME_CLASS,2            # 2 = Boat
+FRAME_TYPE,0             # Standard hull
+SERVO1_FUNCTION,73       # ThrottleLeft  (Port rim-drive pod ESC)
+SERVO3_FUNCTION,74       # ThrottleRight (Starboard rim-drive pod ESC)
+SERVO1_MIN,1100
+SERVO1_TRIM,1500         # Bidirectional neutral stop
+SERVO1_MAX,1900
+SERVO3_MIN,1100
+SERVO3_TRIM,1500         # Bidirectional neutral stop
+SERVO3_MAX,1900
+PILOT_STEER_TYPE,0       # Standard throttle + steering RC stick input
+MOT_THR_MIN,0            # Allow full stop
+MOT_THR_MAX,85           # Cap continuous power to preserve ESC/thermal margin
+MOT_SLEWRATE,40          # Smooth ramp (%/sec) to reduce acoustic noise & surge jerk
+MOT_VEC_ANGLEMAX,0       # Fixed-axis pods (no azimuth servo)
+
+# --- Speed & Survey Navigation Envelope ---
+CRUISE_SPEED,2.50        # ~4.8 knots optimal multibeam survey speed (m/s)
+CRUISE_THROTTLE,45       # Baseline throttle estimate for cruise (tune on trials)
+WP_SPEED,2.50            # Autonomous survey line speed (m/s)
+WP_RADIUS,3.0            # Waypoint capture radius (m)
+WP_OVERSHOOT,1.5         # Tight turn overshoot limit for parallel survey lanes
+RTL_SPEED,3.50           # ~6.8 knots safe return-to-base transit speed (m/s)
+ATC_TURN_MAX_G,0.25      # Gentle turn lateral acceleration for survey stability
+ATC_STR_RAT_MAX,35.0     # Max yaw rate (deg/s) matching backseat clamp
+NAVL1_PERIOD,10.0        # L1 cross-track guidance period (s)
+LOIT_TYPE,1              # Bow-into-current/wind loiter (station-keeping)
+LOIT_RADIUS,3.0          # Station-keeping radius (m)
+
+# --- EKF3 & Dual-GNSS Heading ---
+EK3_ENABLE,1
+AHRS_EKF_TYPE,3
+EK3_SRC1_POSXY,3         # GPS
+EK3_SRC1_VELXY,3         # GPS
+EK3_SRC1_YAW,2           # GPS-based moving-baseline heading (immune to hull ferrous EMI)
+GPS_TYPE,1               # Auto (replace with exact RTK/DGPS receiver protocol on HIL)
+GPS_TYPE2,1              # Dual-antenna moving-baseline rover for static yaw
+
+# --- Deterministic Safety & Failsafes (Enforced even if ROS 2 PC fails) ---
+ARMING_CHECK,1           # Full pre-arm health checks enabled
+FENCE_ENABLE,1           # Hard operational geofence active
+FENCE_TYPE,7             # Circle + Polygon inclusion/exclusion fences
+FENCE_ACTION,1           # 1 = RTL (or Hold) on geofence breach
+FENCE_RADIUS,6000.0      # Default 6 km LOS operational boundary (adjust per mission)
+FS_ACTION,2              # 2 = RTL on failsafe
+FS_THR_ENABLE,1          # RC throttle/link failsafe enabled
+FS_GCS_ENABLE,1          # GCS heartbeat failsafe enabled
+FS_GCS_TIMEOUT,3600.0    # Return-to-Base if shore comms lost > 1 hour (3600 s)
+BATT_MONITOR,4           # Voltage + Current monitor (or CAN/SMBus BMS on PEMS)
+BATT_LOW_VOLT,46.0       # 48V LiFePO4 low-voltage warning
+BATT_CRT_VOLT,43.5       # 48V LiFePO4 critical voltage -> mandatory RTB
+BATT_FS_LOW_ACT,2        # Warn / trigger mission-level economy or RTL
+BATT_FS_CRT_ACT,2        # Mandatory RTL on critical battery
+
+# --- Companion Computer (ROS 2 Backseat) & GCS Telemetry Links ---
+SERIAL1_PROTOCOL,2       # MAVLink2 -> Primary Telemetry Radio (Shore GCS)
+SERIAL1_BAUD,57          # 57600 bps (increase to 115200/230400 for IP mesh radio)
+SERIAL2_PROTOCOL,2       # MAVLink2 -> Onboard Jetson Backseat (MAVROS2 / DDS)
+SERIAL2_BAUD,921         # 921600 bps low-latency backseat link
+SR2_POSITION,10          # 10 Hz global/local position to ROS 2
+SR2_EXTRA1,20            # 20 Hz attitude/rate for sonar turn-gating & EKF
+SR2_EXTRA2,10            # 10 Hz VFR_HUD
+SR2_EXTRA3,5             # 5 Hz battery/system health
+SR2_RAW_SENS,10          # 10 Hz raw IMU/sensor diagnostics
+AIS_TYPE,1               # Enable NMEA AIS transceiver ingest on designated serial port

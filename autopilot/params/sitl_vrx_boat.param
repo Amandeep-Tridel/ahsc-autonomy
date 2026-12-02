@@ -1,0 +1,14 @@
+# ==============================================================================
+# ArduPilot Rover/Boat SITL Overlay for Gazebo / Virtual RobotX (VRX)
+# Load on top of ahsc_aquilon_catamaran.param when running SITL
+# ==============================================================================
+FRAME_CLASS,2
+SERVO1_FUNCTION,73
+SERVO3_FUNCTION,74
+ARMING_CHECK,0           # Relax hardware sensor checks in SITL only
+EK3_SRC1_YAW,1           # Use simulated compass in Gazebo/VRX SITL
+FS_THR_ENABLE,0          # Allow GUIDED testing without physical RC transmitter
+FS_GCS_TIMEOUT,30.0      # Shortened timeout (30 s) for rapid SITL failsafe verification
+FENCE_ENABLE,1
+FENCE_RADIUS,500.0       # Tight harbour/VRX sandbox boundary
+SIM_JSON_MASTER,0

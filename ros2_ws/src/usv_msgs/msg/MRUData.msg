@@ -1,0 +1,9 @@
+std_msgs/Header header
+float64 roll
+float64 pitch
+float64 heave
+float64 roll_rate
+float64 pitch_rate
+float64 heave_rate
+float64 heading
+float64 heading_rate

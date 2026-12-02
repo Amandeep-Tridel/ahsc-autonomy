@@ -1,0 +1,32 @@
+# Virtual RobotX (VRX) Gazebo Marine Environment Test Profiles
+# Mapped to AHSC operational (Sea State 3) and transit (Sea State 4) envelopes
+
+profiles:
+  sea_state_0_calm:
+    description: "Harbour calibration and baseline PID tuning"
+    wave_gain: 0.0
+    wave_period_s: 5.0
+    wave_direction_deg: 0.0
+    wind_mean_mps: 0.5
+    wind_gust_mps: 0.0
+    target_cross_track_error_m: 0.5
+
+  sea_state_3_survey:
+    description: "Operational bathymetric survey limit (Sea State 3, Hs 0.5-1.25 m)"
+    wave_gain: 0.65
+    wave_period_s: 6.0
+    wave_direction_deg: 45.0
+    wind_mean_mps: 4.6       # ~9 knots
+    wind_gust_mps: 2.0
+    target_survey_speed_kn: 4.5
+    target_cross_track_error_m: 1.5
+
+  sea_state_4_transit:
+    description: "Transit survival & RTB robustness test (Sea State 4, Hs 1.25-2.5 m)"
+    wave_gain: 1.25
+    wave_period_s: 7.5
+    wave_direction_deg: 30.0
+    wind_mean_mps: 7.2       # ~14 knots
+    wind_gust_mps: 3.5
+    target_transit_speed_kn: 8.0
+    target_cross_track_error_m: 3.0

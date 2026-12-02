@@ -1,0 +1,32 @@
+# ROS 2 / colcon
+build/
+install/
+log/
+*.bag
+*.db3
+*.mcap
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Large model weights (tracked via perception/weights/README.md)
+*.pt
+*.onnx
+*.engine
+
+# C++ / CUDA build artifacts
+*.o
+*.so
+*.a
+*.exe
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

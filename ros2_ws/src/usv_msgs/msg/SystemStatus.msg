@@ -1,0 +1,14 @@
+std_msgs/Header header
+float32 battery_voltage
+float32 battery_current
+float32 battery_soc
+float32 battery_soh
+float32 battery_temperature
+float32 cpu_temp
+float32 gpu_temp
+float32 cpu_usage
+float32 gpu_usage
+float32 memory_usage
+uint8 health_status
+string[] errors
+string[] warnings

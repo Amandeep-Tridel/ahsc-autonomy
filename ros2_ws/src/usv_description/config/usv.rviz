@@ -1,0 +1,122 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Views
+    Name: Views
+
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Alpha: 0.5
+      Cell Size: 10
+      Class: rviz_default_plugins/Grid
+      Color: 160; 160; 164
+      Name: Grid
+      Plane Cell Count: 50
+      Reference Frame: <Fixed Frame>
+      
+    - Alpha: 1.0
+      Class: rviz_default_plugins/RobotModel
+      Description Topic: /robot_description
+      Name: USV Model
+      Visual Enabled: true
+      
+    - Alpha: 0.8
+      Buffer Length: 1
+      Class: rviz_default_plugins/Path
+      Color: 25; 255; 0
+      Name: Survey Path
+      Topic: /usv/mission/survey_path
+      
+    - Alpha: 1.0
+      Autocompute Intensity Bounds: true
+      Class: rviz_default_plugins/PointCloud2
+      Color: 255; 0; 0
+      Name: Bathymetry
+      Size: 0.1
+      Style: Points
+      Topic: /usv/bathymetry/pointcloud
+      
+    - Alpha: 0.5
+      Class: rviz_default_plugins/Map
+      Name: Bathymetry Grid
+      Topic: /usv/bathymetry/grid
+      
+    - Alpha: 1.0
+      Class: rviz_default_plugins/LaserScan
+      Color: 255; 255; 0
+      Name: LiDAR
+      Size: 0.05
+      Topic: /usv/sensors/lidar
+      
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Obstacles
+      Namespaces:
+        obstacles: true
+        obstacle_labels: true
+      Topic: /usv/simulation/obstacles
+      
+    - Alpha: 1.0
+      Axes Length: 1.0
+      Axes Radius: 0.1
+      Class: rviz_default_plugins/Pose
+      Name: USV Pose
+      Topic: /usv/navigation/odometry
+      Shape: Axes
+      
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Show Arrows: true
+      Show Axes: true
+      Show Names: true
+      
+  Global Options:
+    Background Color: 48; 48; 48
+    Fixed Frame: map
+    Frame Rate: 30
+    
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/Measure
+    - Class: rviz_default_plugins/SetInitialPose
+    - Class: rviz_default_plugins/SetGoal
+    
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Enable Stereo Rendering:
+        Stereo Rendering: false
+      Name: TopDown
+      Near Clip Distance: 0.01
+      Scale: 10.0
+      Target Frame: map
+      Value: TopDown (ortho)
+      X: 0
+      Y: 0
+    Saved:
+      - Class: rviz_default_plugins/ThirdPersonFollower
+        Distance: 50
+        Enable Stereo Rendering:
+          Stereo Rendering: false
+        Focal Point:
+          X: 0
+          Y: 0
+          Z: 0
+        Focal Shape Fixed Size: true
+        Focal Shape Size: 0.05
+        Name: FollowUSV
+        Target Frame: base_link
+        Value: FollowUSV
+        Yaw: 0.785
+        
+Window Geometry:
+  Displays:
+    collapsed: false
+  Height: 800
+  Width: 1200
+  X: 100
+  Y: 100

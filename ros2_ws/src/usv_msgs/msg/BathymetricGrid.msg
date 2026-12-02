@@ -1,0 +1,11 @@
+std_msgs/Header header
+float64 origin_x
+float64 origin_y
+float64 resolution
+uint32 width
+uint32 height
+float64[] depths
+float64[] quality
+float64[] intensity
+uint32 valid_count
+float64 coverage_percent

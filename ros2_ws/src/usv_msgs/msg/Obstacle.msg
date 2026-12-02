@@ -1,0 +1,16 @@
+std_msgs/Header header
+uint32 id
+string type
+float64 x
+float64 y
+float64 z
+float64 velocity_x
+float64 velocity_y
+float64 size_x
+float64 size_y
+float64 size_z
+float64 cpa
+float64 tcpa
+float32 risk_level
+string colregs_situation
+bool is_moving

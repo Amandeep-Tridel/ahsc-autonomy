@@ -1,0 +1,30 @@
+mavros_node:
+  ros__parameters:
+    fcu_url: "udp://127.0.0.1:14550@14555"
+    gcs_url: "udp://@127.0.0.1:14551"
+    tgt_system: 1
+    tgt_component: 1
+    fcu_protocol: "v2.0"
+    plugin_allowlist:
+      - "sys_status"
+      - "sys_time"
+      - "global_position"
+      - "local_position"
+      - "imu"
+      - "setpoint_velocity"
+      - "setpoint_position"
+      - "waypoint"
+      - "command"
+      - "param"
+      - "rc_io"
+      - "battery"
+
+ardupilot_bridge_node:
+  ros__parameters:
+    max_surge_mps: 5.14         # 10 knots max operational speed
+    max_reverse_mps: 1.50
+    max_yaw_rate_rps: 0.65      # Smooth differential steering for MBES quality
+    cmd_timeout_sec: 0.50
+    comms_loss_rtb_sec: 3600.0  # 1-hour lost-comms Return-to-Base threshold
+    critical_battery_pct: 15.0
+    control_rate_hz: 20.0

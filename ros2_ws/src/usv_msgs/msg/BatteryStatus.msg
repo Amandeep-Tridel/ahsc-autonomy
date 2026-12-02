@@ -1,0 +1,14 @@
+std_msgs/Header header
+float32 voltage
+float32 current
+float32 power
+float32 state_of_charge
+float32 state_of_health
+float32 temperature
+float32 remaining_capacity
+float32 full_charge_capacity
+float32 estimated_runtime
+float32 average_discharge_rate
+bool charging
+bool healthy
+string[] cell_voltages

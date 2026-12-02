@@ -1,0 +1,172 @@
+<?xml version="1.0" ?>
+<sdf version="1.7">
+  <world name="usv_survey_world">
+    <physics type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+      <real_time_update_rate>1000</real_time_update_rate>
+      <gravity>0 0 -9.81</gravity>
+    </physics>
+    
+    <scene>
+      <ambient>0.4 0.4 0.4 1.0</ambient>
+      <background>0.7 0.7 0.9 1.0</background>
+      <shadows>true</shadows>
+    </scene>
+    
+    <sun>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <cast_shadows>true</cast_shadows>
+    </sun>
+    
+    <model name="ocean">
+      <static>true</static>
+      <link name="ocean_link">
+        <visual name="ocean_visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>2000 2000</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.1 0.2 0.4 0.8</ambient>
+            <diffuse>0.1 0.3 0.5 0.8</diffuse>
+            <specular>0.5 0.5 0.5 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    
+    <model name="seabed">
+      <static>true</static>
+      <pose>0 0 -10 0 0 0</pose>
+      <link name="seabed_link">
+        <collision name="seabed_collision">
+          <geometry>
+            <heightmap>
+              <uri>file://</uri>
+              <size>500 500 5</size>
+              <pos>0 0 0</pos>
+            </heightmap>
+          </geometry>
+        </collision>
+        <visual name="seabed_visual">
+          <geometry>
+            <heightmap>
+              <uri>file://</uri>
+              <size>500 500 5</size>
+              <pos>0 0 0</pos>
+              <use_terrain_paging>false</use_terrain_paging>
+            </heightmap>
+          </geometry>
+          <material>
+            <ambient>0.4 0.3 0.2 1</ambient>
+            <diffuse>0.5 0.4 0.3 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    
+    <model name="obstacle_1">
+      <static>true</static>
+      <pose>50 30 -5 0 0 0</pose>
+      <link name="obstacle_link">
+        <visual name="visual">
+          <geometry>
+            <cylinder>
+              <radius>3</radius>
+              <length>15</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.8 0.2 0.2 1</ambient>
+            <diffuse>0.8 0.2 0.2 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <geometry>
+            <cylinder>
+              <radius>3</radius>
+              <length>15</length>
+            </cylinder>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    
+    <model name="obstacle_2">
+      <static>true</static>
+      <pose>-30 50 -5 0 0 0</pose>
+      <link name="obstacle_link">
+        <visual name="visual">
+          <geometry>
+            <cylinder>
+              <radius>5</radius>
+              <length>15</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.2 0.8 0.2 1</ambient>
+            <diffuse>0.2 0.8 0.2 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <geometry>
+            <cylinder>
+              <radius>5</radius>
+              <length>15</length>
+            </cylinder>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    
+    <model name="dock">
+      <static>true</static>
+      <pose>0 -100 0.5 0 0 0</pose>
+      <link name="dock_link">
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>20 5 1</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.6 0.5 0.3 1</ambient>
+            <diffuse>0.6 0.5 0.3 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>20 5 1</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    
+    <plugin filename="libgazebo_ros_init.so" name="gazebo_ros_init"/>
+    <plugin filename="libgazebo_ros_factory.so" name="gazebo_ros_factory"/>
+    <plugin filename="libgazebo_ros_force_system.so" name="gazebo_ros_force_system"/>
+    
+    <plugin filename="libGzGeometrySet.so" name="gz_geometry_set"/>
+    
+    <light name="user_directional_light" type="directional">
+      <pose>0 0 50 0 0 0</pose>
+      <diffuse>0.5 0.5 0.5 1</diffuse>
+      <specular>0.1 0.1 0.1 1</specular>
+      <direction>0.5 0.1 -0.9</direction>
+    </light>
+    
+  </world>
+</sdf>
