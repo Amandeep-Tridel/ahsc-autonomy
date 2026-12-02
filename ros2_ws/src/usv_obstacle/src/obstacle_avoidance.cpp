@@ -78,6 +78,8 @@ public:
         "/usv/control/cmd_vel", 10);
 
     double update_rate = get_parameter("update_rate").as_double();
+    current_odom_.pose.pose.orientation.w = 1.0;
+    last_time_ = now();
     update_timer_ = create_wall_timer(
         std::chrono::milliseconds(static_cast<int>(1000.0 / update_rate)),
         [this]() { updateLoop(); });
@@ -89,6 +91,10 @@ private:
   void processLidar(const sensor_msgs::msg::LaserScan::SharedPtr scan) {
     obstacles_.clear();
 
+    double qw = current_odom_.pose.pose.orientation.w;
+    double qz = current_odom_.pose.pose.orientation.z;
+    double current_yaw = 2.0 * std::atan2(qz, qw);
+
     for (size_t i = 0; i < scan->ranges.size(); ++i) {
       double range = scan->ranges[i];
       if (std::isnan(range) || range > detection_range_ ||
@@ -97,10 +103,11 @@ private:
       }
 
       double angle = scan->angle_min + i * scan->angle_increment;
+      double world_angle = current_yaw + angle;
 
       DetectedObstacle obs;
-      obs.x = current_odom_.pose.pose.position.x + range * std::cos(angle);
-      obs.y = current_odom_.pose.pose.position.y + range * std::sin(angle);
+      obs.x = current_odom_.pose.pose.position.x + range * std::cos(world_angle);
+      obs.y = current_odom_.pose.pose.position.y + range * std::sin(world_angle);
       obs.vx = 0.0;
       obs.vy = 0.0;
       obs.size = 2.0;

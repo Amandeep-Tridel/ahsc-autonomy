@@ -47,6 +47,13 @@ public:
     
     float getLastProcessingTime() const { return last_processing_time_ms_; }
     int getTotalPointsProcessed() const { return total_points_; }
+    bool isCudaEnabled() const {
+#ifdef WITH_CUDA
+        return cuda_initialized_;
+#else
+        return false;
+#endif
+    }
     
 private:
     void processCPUPipeline(const usv_msgs::msg::MBESPing::SharedPtr ping);

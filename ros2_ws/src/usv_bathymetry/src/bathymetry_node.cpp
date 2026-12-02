@@ -74,7 +74,8 @@ public:
                 publishStatus();
             });
         
-        RCLCPP_INFO(get_logger(), "Bathymetry node initialized");
+        RCLCPP_INFO(get_logger(), "Bathymetry node initialized (backend=%s)",
+                    processor_->isCudaEnabled() ? "CUDA" : "CPU");
     }
 
 private:

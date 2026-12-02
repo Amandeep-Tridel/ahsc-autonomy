@@ -9,6 +9,8 @@ namespace usv_bathymetry {
 
 BathymetryProcessor::BathymetryProcessor(const ProcessingParams& params)
     : params_(params)
+    , current_position_(Eigen::Vector3f::Zero())
+    , current_orientation_(Eigen::Quaternionf::Identity())
     , point_cloud_(new pcl::PointCloud<pcl::PointXYZI>())
 {
     point_cloud_->reserve(1000000);
@@ -34,10 +36,14 @@ void BathymetryProcessor::setSVP(const std::vector<float>& depths, const std::ve
     
 #ifdef WITH_CUDA
     if (cuda_initialized_ && d_svp_depths_ && d_svp_velocities_) {
-        cudaMemcpyAsync(d_svp_depths_, depths.data(), depths.size() * sizeof(float), 
-                        cudaMemcpyHostToDevice, cuda_stream_);
-        cudaMemcpyAsync(d_svp_velocities_, velocities.data(), velocities.size() * sizeof(float),
-                        cudaMemcpyHostToDevice, cuda_stream_);
+        size_t count = std::min({depths.size(), velocities.size(),
+                                 static_cast<size_t>(cuda::MAX_SVP_SAMPLES)});
+        if (count > 0) {
+            cudaMemcpyAsync(d_svp_depths_, depths.data(), count * sizeof(float), 
+                            cudaMemcpyHostToDevice, cuda_stream_);
+            cudaMemcpyAsync(d_svp_velocities_, velocities.data(), count * sizeof(float),
+                            cudaMemcpyHostToDevice, cuda_stream_);
+        }
     }
 #endif
 }
@@ -182,13 +188,20 @@ void BathymetryProcessor::cleanupCUDA() {
 }
 
 void BathymetryProcessor::processCUDAPipeline(const usv_msgs::msg::MBESPing::SharedPtr ping) {
-    const size_t num_beams = ping->num_beams;
+    const size_t num_beams = std::min({
+        static_cast<size_t>(ping->num_beams),
+        ping->ranges.size(),
+        static_cast<size_t>(params_.num_beams)
+    });
+    if (num_beams == 0) {
+        return;
+    }
     
     std::vector<float> raw_data(num_beams * 3);
     for (size_t i = 0; i < num_beams; ++i) {
-        raw_data[i] = ping->ranges[i];
-        raw_data[i + num_beams] = ping->intensities[i];
-        raw_data[i + 2 * num_beams] = ping->quality_flags[i];
+        raw_data[i] = static_cast<float>(ping->ranges[i]);
+        raw_data[i + num_beams] = i < ping->intensities.size() ? static_cast<float>(ping->intensities[i]) : 0.0f;
+        raw_data[i + 2 * num_beams] = i < ping->quality_flags.size() ? static_cast<float>(ping->quality_flags[i]) : 1.0f;
     }
     
     float* d_raw;
@@ -198,7 +211,7 @@ void BathymetryProcessor::processCUDAPipeline(const usv_msgs::msg::MBESPing::Sha
     
     cuda::launch_beam_forming(d_raw, d_input_beams_, num_beams, cuda_stream_);
     
-    cuda::MotionData motion;
+    cuda::MotionData motion{};
     motion.roll = current_roll_;
     motion.pitch = current_pitch_;
     motion.heave = current_heave_;
@@ -213,7 +226,11 @@ void BathymetryProcessor::processCUDAPipeline(const usv_msgs::msg::MBESPing::Sha
     cuda::SVPProfile svp;
     svp.depths = d_svp_depths_;
     svp.velocities = d_svp_velocities_;
-    svp.num_samples = static_cast<int>(svp_depths_.size());
+    svp.num_samples = static_cast<int>(std::min({
+        svp_depths_.size(),
+        svp_velocities_.size(),
+        static_cast<size_t>(cuda::MAX_SVP_SAMPLES)
+    }));
     
     cuda::launch_svp_correction(d_output_beams_, d_points_, svp, d_position_, 
                                  num_beams, cuda_stream_);
@@ -272,22 +289,45 @@ usv_msgs::msg::BathymetricGrid BathymetryProcessor::getGrid() const {
     msg.width = params_.grid_width;
     msg.height = params_.grid_height;
     
-    msg.depths.resize(params_.grid_width * params_.grid_height);
-    msg.quality.resize(params_.grid_width * params_.grid_height);
+    const size_t grid_cells = static_cast<size_t>(params_.grid_width) * params_.grid_height;
+    msg.depths.resize(grid_cells);
+    msg.quality.resize(grid_cells);
     
-    for (size_t i = 0; i < grid_counts_.size(); ++i) {
-        if (grid_counts_[i] > 0) {
-            msg.depths[i] = grid_depths_[i] / grid_counts_[i];
-            msg.quality[i] = grid_quality_[i] / grid_counts_[i];
+    const std::vector<float>* depths_src = &grid_depths_;
+    const std::vector<float>* quality_src = &grid_quality_;
+    const std::vector<int>* counts_src = &grid_counts_;
+    
+#ifdef WITH_CUDA
+    std::vector<float> h_grid_depths;
+    std::vector<float> h_grid_quality;
+    std::vector<int> h_grid_counts;
+    if (cuda_initialized_) {
+        h_grid_depths.resize(grid_cells, 0.0f);
+        h_grid_quality.resize(grid_cells, 0.0f);
+        h_grid_counts.resize(grid_cells, 0);
+        cudaStreamSynchronize(cuda_stream_);
+        cudaMemcpy(h_grid_depths.data(), d_grid_depths_, grid_cells * sizeof(float), cudaMemcpyDeviceToHost);
+        cudaMemcpy(h_grid_quality.data(), d_grid_quality_, grid_cells * sizeof(float), cudaMemcpyDeviceToHost);
+        cudaMemcpy(h_grid_counts.data(), d_grid_counts_, grid_cells * sizeof(int), cudaMemcpyDeviceToHost);
+        depths_src = &h_grid_depths;
+        quality_src = &h_grid_quality;
+        counts_src = &h_grid_counts;
+    }
+#endif
+    
+    for (size_t i = 0; i < counts_src->size(); ++i) {
+        if ((*counts_src)[i] > 0) {
+            msg.depths[i] = (*depths_src)[i] / (*counts_src)[i];
+            msg.quality[i] = (*quality_src)[i] / (*counts_src)[i];
         } else {
             msg.depths[i] = std::numeric_limits<float>::quiet_NaN();
             msg.quality[i] = 0.0f;
         }
     }
     
-    msg.valid_count = std::count_if(grid_counts_.begin(), grid_counts_.end(), 
+    msg.valid_count = std::count_if(counts_src->begin(), counts_src->end(), 
                                      [](int c) { return c > 0; });
-    msg.coverage_percent = 100.0f * msg.valid_count / grid_counts_.size();
+    msg.coverage_percent = counts_src->empty() ? 0.0f : (100.0f * msg.valid_count / counts_src->size());
     
     return msg;
 }

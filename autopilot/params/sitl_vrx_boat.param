@@ -6,6 +6,7 @@ FRAME_CLASS,2
 SERVO1_FUNCTION,73
 SERVO3_FUNCTION,74
 ARMING_CHECK,0           # Relax hardware sensor checks in SITL only
+ARMING_SKIPCHK,-1        # ArduPilot Rover 4.6 SITL arming skip mask
 EK3_SRC1_YAW,1           # Use simulated compass in Gazebo/VRX SITL
 FS_THR_ENABLE,0          # Allow GUIDED testing without physical RC transmitter
 FS_GCS_TIMEOUT,30.0      # Shortened timeout (30 s) for rapid SITL failsafe verification

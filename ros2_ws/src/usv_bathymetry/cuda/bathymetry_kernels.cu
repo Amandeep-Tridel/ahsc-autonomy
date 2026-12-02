@@ -109,6 +109,10 @@ __device__ float ray_trace_svp(
     int svp_samples,
     float max_range
 ) {
+    if (svp_samples < 2) {
+        return max_range;
+    }
+
     float x = 0.0f;
     float z = 0.0f;
     float angle = initial_angle;
@@ -216,7 +220,9 @@ __global__ void kernel_outlier_filter(
     
     __shared__ float mean;
     if (tid == 0) {
-        mean = shared_data[0] / min((int)blockDim.x, num_points - blockIdx.x * blockDim.x);
+        int remaining = num_points - static_cast<int>(blockIdx.x * blockDim.x);
+        int count = remaining < static_cast<int>(blockDim.x) ? remaining : static_cast<int>(blockDim.x);
+        mean = count > 0 ? (shared_data[0] / count) : 0.0f;
     }
     __syncthreads();
     
@@ -236,14 +242,16 @@ __global__ void kernel_outlier_filter(
     
     __shared__ float variance;
     if (tid == 0) {
-        variance = shared_data[0] / min((int)blockDim.x, num_points - blockIdx.x * blockDim.x);
+        int remaining = num_points - static_cast<int>(blockIdx.x * blockDim.x);
+        int count = remaining < static_cast<int>(blockDim.x) ? remaining : static_cast<int>(blockDim.x);
+        variance = count > 0 ? (shared_data[0] / count) : 0.0f;
     }
     __syncthreads();
     
     if (idx < num_points) {
         float stddev = sqrtf(variance);
         float z_diff = fabsf(points[idx].z - mean);
-        valid_mask[idx] = (z_diff < threshold_sigma * stddev);
+        valid_mask[idx] = (stddev < 1e-6f) || (z_diff <= threshold_sigma * stddev);
     }
 }
 
@@ -330,13 +338,6 @@ cudaError_t launch_grid_generation(
         points, valid_mask, grid_depths, grid_quality, grid_counts,
         params.origin_x, params.origin_y, params.resolution,
         params.width, params.height, num_points
-    );
-    
-    int grid_size = params.width * params.height;
-    int grid_blocks = (grid_size + THREADS_PER_BLOCK - 1) / THREADS_PER_BLOCK;
-    
-    kernel_finalize_grid<<<grid_blocks, THREADS_PER_BLOCK, 0, stream>>>(
-        grid_depths, grid_quality, grid_counts, grid_size
     );
     
     return cudaGetLastError();
