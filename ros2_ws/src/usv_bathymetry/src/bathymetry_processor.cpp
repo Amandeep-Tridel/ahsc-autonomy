@@ -156,6 +156,7 @@ void BathymetryProcessor::initCUDA() {
         return;
     }
     
+    size_t raw_bytes = static_cast<size_t>(params_.num_beams) * 3 * sizeof(float);
     size_t beam_bytes = params_.num_beams * sizeof(cuda::BeamData);
     size_t point_bytes = params_.num_beams * sizeof(cuda::BathymetricPoint);
     size_t mask_bytes = params_.num_beams * sizeof(bool);
@@ -163,6 +164,7 @@ void BathymetryProcessor::initCUDA() {
     size_t grid_int_bytes = params_.grid_width * params_.grid_height * sizeof(int);
     size_t svp_bytes = cuda::MAX_SVP_SAMPLES * sizeof(float);
     
+    cudaMalloc(&d_raw_, raw_bytes);
     cudaMalloc(&d_input_beams_, beam_bytes);
     cudaMalloc(&d_output_beams_, beam_bytes);
     cudaMalloc(&d_points_, point_bytes);
@@ -183,6 +185,7 @@ void BathymetryProcessor::initCUDA() {
 
 void BathymetryProcessor::cleanupCUDA() {
     if (cuda_initialized_) {
+        cudaFree(d_raw_);
         cudaFree(d_input_beams_);
         cudaFree(d_output_beams_);
         cudaFree(d_points_);
@@ -215,12 +218,10 @@ void BathymetryProcessor::processCUDAPipeline(const usv_msgs::msg::MBESPing::Sha
         raw_data[i + 2 * num_beams] = i < ping->quality_flags.size() ? static_cast<float>(ping->quality_flags[i]) : 1.0f;
     }
     
-    float* d_raw;
-    cudaMalloc(&d_raw, raw_data.size() * sizeof(float));
-    cudaMemcpyAsync(d_raw, raw_data.data(), raw_data.size() * sizeof(float),
+    cudaMemcpyAsync(d_raw_, raw_data.data(), raw_data.size() * sizeof(float),
                     cudaMemcpyHostToDevice, cuda_stream_);
     
-    cuda::launch_beam_forming(d_raw, d_input_beams_, num_beams, cuda_stream_);
+    cuda::launch_beam_forming(d_raw_, d_input_beams_, num_beams, cuda_stream_);
     
     cuda::MotionData motion{};
     motion.roll = current_roll_;
@@ -261,8 +262,8 @@ void BathymetryProcessor::processCUDAPipeline(const usv_msgs::msg::MBESPing::Sha
                                   d_grid_quality_, d_grid_counts_, grid_params,
                                   num_beams, cuda_stream_);
     
-    cuda::BathymetricPoint* h_points = new cuda::BathymetricPoint[num_beams];
-    cudaMemcpyAsync(h_points, d_points_, num_beams * sizeof(cuda::BathymetricPoint),
+    std::vector<cuda::BathymetricPoint> h_points(num_beams);
+    cudaMemcpyAsync(h_points.data(), d_points_, num_beams * sizeof(cuda::BathymetricPoint),
                     cudaMemcpyDeviceToHost, cuda_stream_);
     
     cudaStreamSynchronize(cuda_stream_);
@@ -275,9 +276,6 @@ void BathymetryProcessor::processCUDAPipeline(const usv_msgs::msg::MBESPing::Sha
         point.intensity = h_points[i].intensity;
         point_cloud_->points.push_back(point);
     }
-    
-    delete[] h_points;
-    cudaFree(d_raw);
     
     total_points_ += num_beams;
 }

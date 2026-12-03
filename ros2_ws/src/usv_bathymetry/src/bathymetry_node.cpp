@@ -74,8 +74,9 @@ public:
             std::chrono::milliseconds(100),
             [this]() {
                 pointcloud_pub_->publish(processor_->getPointCloud());
-                grid_pub_->publish(processor_->getGrid());
-                publishStatus();
+                const auto grid = processor_->getGrid();
+                grid_pub_->publish(grid);
+                publishStatus(grid.coverage_percent);
             });
         
         RCLCPP_INFO(get_logger(), "Bathymetry node initialized (backend=%s)",
@@ -83,12 +84,12 @@ public:
     }
 
 private:
-    void publishStatus() {
+    void publishStatus(float coverage_percent) {
         usv_msgs::msg::MissionStatus status;
         status.header.stamp = now();
         status.distance_traveled = 0.0;
         status.current_speed = 0.0;
-        status.survey_area_coverage = processor_->getGrid().coverage_percent;
+        status.survey_area_coverage = coverage_percent;
         status.state_name = "SURVEY";
         status.current_behavior = "bathymetry_processing";
         

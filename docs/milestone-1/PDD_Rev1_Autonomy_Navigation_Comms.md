@@ -53,7 +53,7 @@ To ensure marine safety without sacrificing modern perception and survey intelli
 
 ### 3.3 Layer 2 & 3 — Backseat Autonomy & Edge AI (ROS 2 Jazzy on NVIDIA Jetson Orin)
 - **Localization (`usv_navigation`):** 15-DOF EKF (`robot_localization`) fusing RTK/DGPS, IMU/MRU, and DVL at 50 Hz.
-- **Mission Management (`usv_control`, `moos_bridge`):** Behavior-tree / state-machine orchestration handling pre-planned survey lines, turn-rate sonar gating, collision avoidance interruption, and automatic line resumption.
+- **Mission Management (`usv_control`, `usv_vrx_integration`):** Fossen LOS lawnmower survey orchestration handling pre-planned survey lines, turn-rate sonar gating, collision avoidance interruption, automatic line resumption, and Return-to-Base (RTB), paired with the optional `necklink_reflex_node` loom guard & `pynltp` FEC telemetry bridge.
 - **Perception (`perception/ahsc_vision`, `usv_obstacle`):** Multi-sensor fusion of 3D/2D LiDAR, 360° day/night camera (YOLOv11m buoy/COLREGs vessel/SAR detector + optical horizon HUD), and Class B AIS.
 - **Bathymetric QC (`usv_bathymetry`):** CUDA-accelerated MBES beamforming, motion compensation, SVP ray tracing, outlier removal, and real-time CUBE coverage checks.
 - **Frontseat Bridge (`usv_ardupilot_bridge`):** Deterministic `SafetyArbitrator` translating `/usv/control/cmd_vel` into bounded MAVLink2 `GUIDED` setpoints over MAVROS2.

@@ -1,8 +1,10 @@
 """Cross-repository engineering integrity and safety-logic verification suite."""
 
+import json
 from pathlib import Path
 import re
 import sys
+import xml.etree.ElementTree as ET
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -87,11 +89,62 @@ def test_ardupilot_param_safety_audit():
 
 
 def test_all_yaml_configs_parse_cleanly():
-    yaml_files = list(REPO_ROOT.rglob("*.yaml"))
+    yaml_files = [
+        p
+        for ext in ("*.yaml", "*.yml")
+        for p in REPO_ROOT.rglob(ext)
+        if ".git" not in p.parts and ".codegraph" not in p.parts
+    ]
     assert len(yaml_files) >= 4
     for yf in yaml_files:
         data = yaml.safe_load(yf.read_text(encoding="utf-8"))
         assert isinstance(data, dict), f"Expected YAML dict in {yf}"
+
+
+def test_all_xml_urdf_world_and_json_parse_cleanly():
+    xml_files = [
+        p
+        for ext in ("*.xml", "*.xacro", "*.world")
+        for p in (REPO_ROOT / "ros2_ws" / "src").rglob(ext)
+    ]
+    assert len(xml_files) >= 13
+    for xf in xml_files:
+        ET.parse(xf)
+
+    json_files = list((REPO_ROOT / "docs" / "videos").glob("*.json"))
+    assert len(json_files) >= 2
+    for jf in json_files:
+        data = json.loads(jf.read_text(encoding="utf-8"))
+        assert isinstance(data, dict), f"Expected JSON object in {jf}"
+
+
+def test_no_gazebo_classic_regressions_in_ros2_ws():
+    legacy_pattern = re.compile(r"\bgazebo_ros\b|libgazebo_ros_", re.IGNORECASE)
+    for path in (REPO_ROOT / "ros2_ws" / "src").rglob("*"):
+        if not path.is_file():
+            continue
+        if path.suffix in (".xml", ".xacro", ".world", ".py", ".txt"):
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            m = legacy_pattern.search(text)
+            assert m is None, f"Legacy Gazebo Classic reference '{m.group(0)}' in {path}"
+
+
+def test_markdown_internal_links_resolve():
+    md_files = [
+        p
+        for p in REPO_ROOT.rglob("*.md")
+        if ".git" not in p.parts and ".codegraph" not in p.parts
+    ]
+    assert len(md_files) >= 8
+    link_re = re.compile(r"\[[^\]]*\]\(([^)#]+)(?:#[^)]*)?\)")
+    for md in md_files:
+        text = md.read_text(encoding="utf-8", errors="ignore")
+        for match in link_re.finditer(text):
+            target = match.group(1).strip()
+            if target.startswith(("http://", "https://", "mailto:", "file:")):
+                continue
+            resolved = (md.parent / target).resolve()
+            assert resolved.exists(), f"Broken link '{target}' in {md.relative_to(REPO_ROOT)}"
 
 
 def test_readme_image_assets_exist():

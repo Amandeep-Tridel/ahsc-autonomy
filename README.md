@@ -6,6 +6,7 @@
 [![YOLOv11m Marine Vision](https://img.shields.io/badge/Perception-YOLOv11m%20%2B%20COLREGs-10B981)](perception/README.md)
 [![CUDA Bathymetry](https://img.shields.io/badge/Bathymetry-CUDA%20CUBE%20QC-76B900)](ros2_ws/src/usv_bathymetry)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Amandeep-Tridel/ahsc-autonomy/blob/main/notebooks/AHSC_VRX_Colab_Build_and_SITL.ipynb)
+[![CI](https://github.com/Amandeep-Tridel/ahsc-autonomy/actions/workflows/ci.yml/badge.svg)](https://github.com/Amandeep-Tridel/ahsc-autonomy/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Unified autonomy, navigation, marine perception, simulation, and systems-engineering repository for an **Autonomous Hydrographic Survey Craft (AHSC)** — a `< 6 m` series-hybrid catamaran with twin rim-drive electric pods engineered for IHO S-44 nearshore and harbour bathymetric surveying.
@@ -46,7 +47,7 @@ graph LR
 
 - **Layer 0 (Hardware Safety):** Independent RF E-stop receiver + hardwired safety contactor cutting thruster power regardless of software state.
 - **Layer 1 (Frontseat — `autopilot/` & `usv_ardupilot_bridge`):** **ArduPilot Rover/Boat** handles differential twin-pod mixing (`ThrottleLeft`/`ThrottleRight`), manual RC override, polygon geofencing, critical battery RTL, and mandatory `> 1 hr` lost-comms Return-to-Base even if the Backseat computer crashes.
-- **Layer 2 (Backseat — `ros2_ws/`):** **ROS 2 Jazzy** runs 15-DOF EKF localization, automated lawnmower survey execution, CPA/TCPA COLREGs collision avoidance, hybrid PEMS/fault supervision, **Virtual RobotX (VRX)** marine wave/wind integration, and an optional **MOOS-IvP** C++ bridge.
+- **Layer 2 (Backseat — `ros2_ws/`):** **ROS 2 Jazzy** runs 15-DOF EKF localization, Fossen LOS lawnmower survey execution + RTB, CPA/TCPA COLREGs collision avoidance, hybrid PEMS/fault supervision, **Virtual RobotX (VRX)** marine wave/wind integration, and the **NeckLink CNS + `pynltp`** reflex/FEC telemetry bridge.
 - **Layer 3 (Perception & CUDA — `perception/` & `usv_bathymetry`):** Trained **YOLOv11m** marine vision models (buoys, COLREGs vessels, SAR/floating targets, optical sea-sky horizon & bearing HUD) + **CUDA** real-time multibeam beamforming, motion compensation, SVP ray tracing, and CUBE gridding.
 
 ---
@@ -58,10 +59,12 @@ graph LR
 | [`docs/architecture/`](docs/architecture/) | Unified system diagrams, benchmark analysis & survey-aware design | 8 Mermaid diagrams ([`SYSTEM_ARCHITECTURE.md`](docs/architecture/SYSTEM_ARCHITECTURE.md)), [`BENCHMARK_STUDIES.md`](docs/architecture/BENCHMARK_STUDIES.md) (ArduPilot, GeoDrone 6800, RobotX/VRX, NUS Bumblebee), [`SURVEY_AWARE_INTELLIGENCE.md`](docs/architecture/SURVEY_AWARE_INTELLIGENCE.md) |
 | [`docs/videos/`](docs/videos/) | Recorded **VRX Gazebo Harmonic** sea-trial & 8-flowchart simulation videos | Complete 3-leg + crossing-vessel + RTB sea trial (`usv_seatrial_complete.mp4`), master 8-flowchart compilation reel, 8 individual flowchart MP4s + JSON telemetry reports |
 | [`docs/milestone-1/`](docs/milestone-1/) | Formal Milestone 1 engineering baseline documents | [`PDD_Rev1_Autonomy_Navigation_Comms.md`](docs/milestone-1/PDD_Rev1_Autonomy_Navigation_Comms.md), [`ICD_Rev1_Subsystem_Interfaces.md`](docs/milestone-1/ICD_Rev1_Subsystem_Interfaces.md), [`REQUIREMENTS_TRACEABILITY_MATRIX.md`](docs/milestone-1/REQUIREMENTS_TRACEABILITY_MATRIX.md) |
-| [`ros2_ws/`](ros2_ws/) | **12 ROS 2 Jazzy packages** (`hydro-usv-ros2` + ArduPilot + VRX) | `usv_ardupilot_bridge`, `usv_vrx_integration`, `usv_navigation`, `usv_control`, `usv_obstacle`, `usv_safety`, `usv_bathymetry` (CUDA), `usv_sensors`, `usv_description`, `usv_gazebo`, `usv_msgs`, `moos_bridge` |
+| [`ros2_ws/`](ros2_ws/) | **11 ROS 2 Jazzy packages** (Autonomy + ArduPilot + VRX + CUDA) | `usv_ardupilot_bridge`, `usv_vrx_integration` (VRX + NeckLink), `usv_navigation`, `usv_control`, `usv_obstacle`, `usv_safety`, `usv_bathymetry` (CUDA), `usv_sensors`, `usv_description`, `usv_gazebo`, `usv_msgs` |
 | [`autopilot/`](autopilot/) | Frontseat **ArduPilot Rover/Boat** params, SITL & safety tools | Twin rim-drive catamaran `.param` baseline, VRX SITL overlay, SITL launcher, offline & live MAVLink safety auditor |
 | [`perception/`](perception/) | **YOLOv11m** marine computer vision & COLREGs risk engine | Buoy (94.1% mAP@50), COLREGs vessels (66.1% mAP@50), SAR (83.9% mAP@50), optical horizon HUD, ROS 2 obstacle bridge |
-| [`sim_web/`](sim_web/) | **Mariner** 60 Hz interactive browser simulator & MOOS–ROS 2 bridge | Zero-dependency HTML/JS USV avoidance demo with live obstacle drag/drop, CPA threat rings, and C++ `CMOOSCommClient` bridge |
+| [`sim_web/`](sim_web/) | **Mariner** 60 Hz interactive browser simulator | Zero-dependency HTML/JS USV COLREGs obstacle avoidance demo with live obstacle drag/drop and CPA threat rings |
+| [`scripts/`](scripts/) | End-to-end VRX flowchart simulation & video capture suite | [`record_flowchart_videos.py`](scripts/record_flowchart_videos.py) reproducing all 8 flowchart scenarios + master compilation reel on Gazebo Harmonic |
+| [`notebooks/`](notebooks/) | One-click Google Colab GPU build, CUDA, SITL & sea-trial notebook | [`AHSC_VRX_Colab_Build_and_SITL.ipynb`](notebooks/AHSC_VRX_Colab_Build_and_SITL.ipynb) |
 | [`tests/`](tests/) | Automated offline verification suite | Tests safety arbitrator invariants, differential thrust mixing, COLREGs risk rules, horizon fitting, YAML configs, and ArduPilot safety params |
 
 ---
@@ -144,11 +147,11 @@ python -m http.server 8080
 
 ### 3. Build & Run the ROS 2 Jazzy + Gazebo / VRX + ArduPilot SITL Stack (Ubuntu 24.04)
 ```bash
-# Build all 12 ROS 2 packages
+# Build all 11 ROS 2 packages (auto-detects CUDA nvcc)
 ./ros2_ws/scripts/build_ws.sh
 source ros2_ws/install/setup.bash
 
-# Option A: Standalone AHSC Gazebo Sim bringup
+# Option A: Standalone AHSC ROS 2 bringup (headless by default; add enable_rviz:=true on desktop)
 ros2 launch usv_gazebo bringup.launch.py
 
 # Option B: ArduPilot Rover/Boat SITL + Virtual RobotX (VRX) wave/wind integration

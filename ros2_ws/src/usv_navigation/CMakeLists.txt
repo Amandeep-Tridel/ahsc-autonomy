@@ -7,7 +7,7 @@ endif()
 
 find_package(ament_cmake REQUIRED)
 
-foreach(_dir launch config params)
+foreach(_dir launch config)
   if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_dir}")
     install(DIRECTORY ${_dir} DESTINATION share/${PROJECT_NAME})
   endif()

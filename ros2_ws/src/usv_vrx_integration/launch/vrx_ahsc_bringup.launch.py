@@ -13,6 +13,8 @@ def generate_launch_description():
     enable_ardupilot = LaunchConfiguration("enable_ardupilot")
     use_direct_thrusters = LaunchConfiguration("use_direct_thrusters")
     enable_necklink = LaunchConfiguration("enable_necklink")
+    enable_bathymetry = LaunchConfiguration("enable_bathymetry")
+    enable_power_management = LaunchConfiguration("enable_power_management")
 
     ekf_params = PathJoinSubstitution(
         [FindPackageShare("usv_navigation"), "config", "ekf_params.yaml"]
@@ -27,6 +29,8 @@ def generate_launch_description():
             DeclareLaunchArgument("enable_ardupilot", default_value="true"),
             DeclareLaunchArgument("use_direct_thrusters", default_value="false"),
             DeclareLaunchArgument("enable_necklink", default_value="false"),
+            DeclareLaunchArgument("enable_bathymetry", default_value="false"),
+            DeclareLaunchArgument("enable_power_management", default_value="true"),
             Node(
                 package="usv_vrx_integration",
                 executable="vrx_topic_bridge_node",
@@ -71,6 +75,22 @@ def generate_launch_description():
                 package="usv_safety",
                 executable="safety_monitor_node",
                 name="safety_monitor",
+                parameters=[{"use_sim_time": use_sim_time}],
+                output="screen",
+            ),
+            Node(
+                package="usv_safety",
+                executable="power_management",
+                name="power_management",
+                condition=IfCondition(enable_power_management),
+                parameters=[{"use_sim_time": use_sim_time}],
+                output="screen",
+            ),
+            Node(
+                package="usv_bathymetry",
+                executable="bathymetry_node",
+                name="bathymetry_node",
+                condition=IfCondition(enable_bathymetry),
                 parameters=[{"use_sim_time": use_sim_time}],
                 output="screen",
             ),

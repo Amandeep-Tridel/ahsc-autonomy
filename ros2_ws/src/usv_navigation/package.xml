@@ -3,19 +3,14 @@
 <package format="3">
   <name>usv_navigation</name>
   <version>0.1.0</version>
-  <description>Navigation stack for AHSC USV with Nav2 and EKF</description>
+  <description>15-DOF EKF localization configuration for AHSC USV</description>
   <maintainer email="264638239+indian-aman@users.noreply.github.com">Amandeep Bains</maintainer>
   <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
-  
-  <depend>rclcpp</depend>
-  <depend>nav2_bringup</depend>
-  <depend>robot_localization</depend>
-  <depend>tf2_ros</depend>
-  <depend>geometry_msgs</depend>
-  <depend>nav_msgs</depend>
-  <depend>sensor_msgs</depend>
+
+  <exec_depend>robot_localization</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
 
   <export>
     <build_type>ament_cmake</build_type>

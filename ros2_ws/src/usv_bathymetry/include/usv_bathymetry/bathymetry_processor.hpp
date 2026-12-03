@@ -90,6 +90,7 @@ private:
     
 #ifdef WITH_CUDA
     cudaStream_t cuda_stream_;
+    float* d_raw_ = nullptr;
     cuda::BeamData* d_input_beams_ = nullptr;
     cuda::BeamData* d_output_beams_ = nullptr;
     cuda::BathymetricPoint* d_points_ = nullptr;

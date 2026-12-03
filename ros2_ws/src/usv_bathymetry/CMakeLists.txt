@@ -21,7 +21,6 @@ check_language(CUDA)
 
 set(CPP_SOURCES
   src/bathymetry_processor.cpp
-  src/grid_builder.cpp
 )
 
 if(CMAKE_CUDA_COMPILER)

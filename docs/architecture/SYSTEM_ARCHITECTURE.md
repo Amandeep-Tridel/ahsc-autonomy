@@ -5,7 +5,7 @@ This document defines the unified **Frontseat–Backseat autonomy architecture**
 It unifies:
 - **Layer 0 (Hardware Safety):** Independent RF E-stop contactor & power-bus isolation.
 - **Layer 1 (Frontseat Autopilot):** **ArduPilot Rover/Boat** for deterministic low-level actuation, manual RC override, geofence, and fail-safe Return-to-Base (RTB).
-- **Layer 2 (Backseat Autonomy):** **ROS 2 Jazzy** (with optional **MOOS-IvP** mission bridge) running EKF localization, COLREGs collision avoidance, survey-line execution, and behavior arbitration.
+- **Layer 2 (Backseat Autonomy):** **ROS 2 Jazzy** running 15-DOF EKF localization, Fossen LOS survey execution + RTB, COLREGs collision avoidance, hybrid PEMS supervision, and **NeckLink CNS / `pynltp`** reflex & FEC telemetry.
 - **Layer 3 (Edge AI & GPU Acceleration):** **YOLOv11m** multi-task marine perception + **CUDA** real-time multibeam bathymetric processing and IHO S-44 quality control.
 
 ---
@@ -42,7 +42,7 @@ graph TB
             ROS2["ROS 2 Jazzy Stack<br/>EKF | Survey Ctrl | COLREGs | Safety"]
             VISION["YOLOv11m Marine Vision<br/>Buoy | Vessels | SAR | Horizon HUD"]
             CUDA["CUDA Bathymetry Engine<br/>Beamform | Motion Comp | SVP | CUBE"]
-            MOOS["Optional MOOS-IvP Bridge<br/>Mission Behavior Interop"]
+            NECK["NeckLink CNS + pynltp<br/>Reflex Looming Guard | RS(12,8) FEC"]
         end
 
         subgraph Frontseat["LAYER 1: FRONTSEAT AUTOPILOT (Cube / Pixhawk)"]
@@ -75,7 +75,7 @@ graph TB
 
     VISION --> ROS2
     CUDA --> ROS2
-    MOOS <--> ROS2
+    NECK <--> ROS2
     ROS2 <-->|"MAVLink2 / MAVROS2<br/>(Heartbeat + GUIDED cmd_vel)"| ARDU
 
     ARDU --> ESTOP
