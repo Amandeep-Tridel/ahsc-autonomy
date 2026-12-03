@@ -10,17 +10,21 @@ class PowerManagement : public rclcpp::Node {
 public:
     PowerManagement() : Node("power_management") {
         declare_parameter("battery_capacity_wh", 10000.0);
-        declare_parameter("critical_soc", 10.0);
-        declare_parameter("low_soc", 20.0);
-        declare_parameter("economy_soc", 40.0);
+        declare_parameter("critical_soc", 20.0);
+        declare_parameter("low_soc", 40.0);
+        declare_parameter("economy_soc", 60.0);
         declare_parameter("nominal_voltage", 48.0);
         declare_parameter("update_rate", 1.0);
+        declare_parameter("discharge_rate", 0.01);
+        declare_parameter("auto_reset_soc", false);
         
         battery_capacity_ = get_parameter("battery_capacity_wh").as_double();
         critical_soc_ = get_parameter("critical_soc").as_double();
         low_soc_ = get_parameter("low_soc").as_double();
         economy_soc_ = get_parameter("economy_soc").as_double();
         nominal_voltage_ = get_parameter("nominal_voltage").as_double();
+        discharge_rate_ = get_parameter("discharge_rate").as_double();
+        auto_reset_soc_ = get_parameter("auto_reset_soc").as_bool();
         
         battery_pub_ = create_publisher<usv_msgs::msg::BatteryStatus>(
             "/usv/system/battery", 10);
@@ -35,7 +39,6 @@ public:
             [this]() { updateLoop(); });
         
         soc_ = 100.0;
-        discharge_rate_ = 0.01;
         
         updateLoop();
         
@@ -45,7 +48,9 @@ public:
 private:
     void updateLoop() {
         soc_ -= discharge_rate_ * (1.0 + 0.5 * (100.0 - soc_) / 100.0);
-        if (soc_ < 5.0) soc_ = 100.0;
+        if (soc_ < 5.0) {
+            soc_ = auto_reset_soc_ ? 100.0 : 5.0;
+        }
         
         usv_msgs::msg::BatteryStatus battery;
         battery.header.stamp = now();
@@ -95,6 +100,7 @@ private:
     double nominal_voltage_;
     double soc_;
     double discharge_rate_;
+    bool auto_reset_soc_;
     
     rclcpp::Publisher<usv_msgs::msg::BatteryStatus>::SharedPtr battery_pub_;
     rclcpp::Publisher<usv_msgs::msg::SystemStatus>::SharedPtr status_pub_;
