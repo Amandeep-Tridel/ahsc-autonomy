@@ -1,0 +1,77 @@
+{
+  "waypoints_reached": 7,
+  "waypoints_total": 7,
+  "rtb_completed": true,
+  "zero_speed_stutter_pct": 0.0,
+  "clear_leg_xte_rms_m": 1.759,
+  "avoid_events": 3,
+  "min_obstacle_cpa_m": 6.199,
+  "min_predicted_entry_cpa_m": 0.534,
+  "cuda_bathy_points": 353280,
+  "cuda_bathy_valid_cells": 19028,
+  "cuda_bathy_coverage_pct": 88.093,
+  "emergency_triggered": false,
+  "safety_status_counts": {
+    "OK": 733,
+    "WARNING": 648
+  },
+  "total_path_length_m": 309.184,
+  "peak_speed_mps": 2.769,
+  "left_thrust_range": [
+    -114.6,
+    711.0
+  ],
+  "right_thrust_range": [
+    -114.6,
+    663.57
+  ],
+  "frame_count": 2790,
+  "fps": 20,
+  "resolution": [
+    1280,
+    720
+  ],
+  "mp4_bytes": 11779697,
+  "sim_elapsed_sec": 138.488,
+  "wall_elapsed_sec": 139.769,
+  "necklink_steps": 1400,
+  "necklink_peak_loom_score": 0.2392,
+  "necklink_loom_overrides": 0,
+  "necklink_compass_heading_rad_final": 1.001,
+  "necklink_home_distance_m_final": 62.98,
+  "necklink_modes_observed": [
+    "CRUISE_HOME",
+    "DODGE_LOOM",
+    "MOONWALK_REVERSE"
+  ],
+  "necklink_cervical_wire_sample_hex": "53000018",
+  "nltp_packets_sent": 2076,
+  "nltp_packets_recovered_under_15pct_loss": 2052,
+  "active_nodes": [
+    "/ahsc_seatrial_orchestrator",
+    "/bathymetry_node",
+    "/necklink_reflex_node",
+    "/obstacle_avoidance",
+    "/ros_gz_bridge",
+    "/ros_gz_bridge",
+    "/safety_monitor",
+    "/survey_controller",
+    "/vrx_topic_bridge_node",
+    "/wamv/frame_publisher",
+    "/wamv/frame_publisher",
+    "/wamv/frame_publisher",
+    "/wamv/frame_publisher",
+    "/wamv/frame_publisher",
+    "/wamv/frame_publisher",
+    "/wamv/frame_publisher",
+    "/wamv/frame_publisher",
+    "/wamv/frame_publisher",
+    "/wamv/frame_publisher",
+    "/wamv/frame_publisher",
+    "/wamv/frame_publisher",
+    "/wamv/frame_publisher",
+    "/wamv/optical_frame_publisher",
+    "/wamv/robot_state_publisher",
+    "/wamv/ros_gz_bridge"
+  ]
+}
