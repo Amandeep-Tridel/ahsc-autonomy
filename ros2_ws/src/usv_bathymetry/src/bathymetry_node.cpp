@@ -18,6 +18,8 @@ public:
         declare_parameter("grid_resolution", 0.5);
         declare_parameter("grid_width", 1000);
         declare_parameter("grid_height", 1000);
+        declare_parameter("grid_origin_x", 0.0);
+        declare_parameter("grid_origin_y", 0.0);
         declare_parameter("outlier_threshold_sigma", 3.0);
         
         usv_bathymetry::ProcessingParams params;
@@ -26,6 +28,8 @@ public:
         params.grid_resolution = get_parameter("grid_resolution").as_double();
         params.grid_width = get_parameter("grid_width").as_int();
         params.grid_height = get_parameter("grid_height").as_int();
+        params.grid_origin_x = static_cast<float>(get_parameter("grid_origin_x").as_double());
+        params.grid_origin_y = static_cast<float>(get_parameter("grid_origin_y").as_double());
         params.outlier_threshold_sigma = get_parameter("outlier_threshold_sigma").as_double();
         
         processor_ = std::make_unique<usv_bathymetry::BathymetryProcessor>(params);

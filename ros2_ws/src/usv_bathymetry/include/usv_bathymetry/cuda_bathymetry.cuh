@@ -73,6 +73,7 @@ cudaError_t launch_svp_correction(
     const SVPProfile& svp,
     const float* position,
     int num_beams,
+    float yaw,
     cudaStream_t stream = 0
 );
 

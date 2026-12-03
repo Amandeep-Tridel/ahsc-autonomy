@@ -103,8 +103,11 @@ private:
         }
         
         for (const auto& obs : obstacles_.obstacles) {
+            double obs_range = std::hypot(
+                obs.x - current_odom_.pose.pose.position.x,
+                obs.y - current_odom_.pose.pose.position.y);
             if (obs.cpa < collision_threshold_ && obs.tcpa < 60.0) {
-                if (obs.cpa < 5.0) {
+                if (obs_range < 2.4) {
                     errors.push_back("COLLISION IMMINENT: " + obs.type + 
                                    " CPA=" + std::to_string(obs.cpa) + "m");
                     state = SafetyState::CRITICAL;
@@ -160,7 +163,11 @@ private:
         status_pub_->publish(status);
         
         for (const auto& w : warnings) {
-            RCLCPP_WARN(get_logger(), "%s", w.c_str());
+            if (w.rfind("COLLISION RISK:", 0) == 0) {
+                RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000, "%s", w.c_str());
+            } else {
+                RCLCPP_WARN(get_logger(), "%s", w.c_str());
+            }
         }
         for (const auto& e : errors) {
             RCLCPP_ERROR(get_logger(), "%s", e.c_str());

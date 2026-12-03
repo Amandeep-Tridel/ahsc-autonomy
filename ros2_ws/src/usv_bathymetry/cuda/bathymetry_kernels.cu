@@ -154,7 +154,8 @@ __global__ void kernel_svp_correction(
     const float* __restrict__ svp_velocities,
     int svp_samples,
     const float* __restrict__ position,
-    int num_beams
+    int num_beams,
+    float yaw
 ) {
     int idx = blockIdx.x * blockDim.x + threadIdx.x;
     if (idx >= num_beams) return;
@@ -166,11 +167,12 @@ __global__ void kernel_svp_correction(
         angle, svp_depths, svp_velocities, svp_samples, range
     );
     
-    float x = corrected_range * sinf(angle);
+    float across = corrected_range * sinf(angle);
     float z = -corrected_range * cosf(angle);
     
-    output_points[idx].x = position[0] + x;
-    output_points[idx].y = position[1];
+    // Rotate across-track swath perpendicular to vessel heading (yaw in ROS ENU)
+    output_points[idx].x = position[0] - across * sinf(yaw);
+    output_points[idx].y = position[1] + across * cosf(yaw);
     output_points[idx].z = position[2] + z;
     output_points[idx].intensity = input_beams[idx].intensity;
     output_points[idx].quality = input_beams[idx].quality;
@@ -182,13 +184,14 @@ cudaError_t launch_svp_correction(
     const SVPProfile& svp,
     const float* position,
     int num_beams,
+    float yaw,
     cudaStream_t stream
 ) {
     int blocks = (num_beams + THREADS_PER_BLOCK - 1) / THREADS_PER_BLOCK;
     kernel_svp_correction<<<blocks, THREADS_PER_BLOCK, 0, stream>>>(
         input_beams, output_points,
         svp.depths, svp.velocities, svp.num_samples,
-        position, num_beams
+        position, num_beams, yaw
     );
     return cudaGetLastError();
 }

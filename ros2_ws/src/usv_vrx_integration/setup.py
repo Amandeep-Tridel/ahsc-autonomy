@@ -23,6 +23,7 @@ setup(
     entry_points={
         "console_scripts": [
             "vrx_topic_bridge_node = usv_vrx_integration.vrx_topic_bridge_node:main",
+            "necklink_reflex_node = usv_vrx_integration.necklink_reflex_node:main",
         ],
     },
 )

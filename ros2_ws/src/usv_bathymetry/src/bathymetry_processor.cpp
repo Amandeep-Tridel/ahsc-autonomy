@@ -12,6 +12,8 @@ BathymetryProcessor::BathymetryProcessor(const ProcessingParams& params)
     , current_position_(Eigen::Vector3f::Zero())
     , current_orientation_(Eigen::Quaternionf::Identity())
     , point_cloud_(new pcl::PointCloud<pcl::PointXYZI>())
+    , grid_origin_x_(params.grid_origin_x)
+    , grid_origin_y_(params.grid_origin_y)
 {
     point_cloud_->reserve(1000000);
     
@@ -53,6 +55,7 @@ void BathymetryProcessor::setMotionData(const usv_msgs::msg::MRUData::SharedPtr 
     current_pitch_ = mru->pitch;
     current_heave_ = mru->heave;
     current_yaw_ = mru->heading;
+    has_mru_ = true;
 }
 
 void BathymetryProcessor::setPosition(const nav_msgs::msg::Odometry::SharedPtr odom) {
@@ -67,6 +70,14 @@ void BathymetryProcessor::setPosition(const nav_msgs::msg::Odometry::SharedPtr o
         odom->pose.pose.orientation.y,
         odom->pose.pose.orientation.z
     );
+    if (!has_mru_) {
+        double qx = odom->pose.pose.orientation.x;
+        double qy = odom->pose.pose.orientation.y;
+        double qz = odom->pose.pose.orientation.z;
+        double qw = odom->pose.pose.orientation.w;
+        current_yaw_ = static_cast<float>(std::atan2(2.0 * (qw * qz + qx * qy),
+                                                     1.0 - 2.0 * (qy * qy + qz * qz)));
+    }
 }
 
 void BathymetryProcessor::processPing(const usv_msgs::msg::MBESPing::SharedPtr ping) {
@@ -101,13 +112,13 @@ void BathymetryProcessor::processCPUPipeline(const usv_msgs::msg::MBESPing::Shar
         float ch = std::cos(current_yaw_);
         float sh = std::sin(current_yaw_);
         
-        float beam_x = range * std::sin(angle);
+        float beam_y = range * std::sin(angle);
         float beam_z = -range * std::cos(angle);
         
-        float y1 = 0.0f * cr - beam_z * sr;
-        float z1 = 0.0f * sr + beam_z * cr;
-        float x1 = beam_x * cp + z1 * sp;
-        float z2 = -beam_x * sp + z1 * cp;
+        float y1 = beam_y * cr - beam_z * sr;
+        float z1 = beam_y * sr + beam_z * cr;
+        float x1 = z1 * sp;
+        float z2 = z1 * cp;
         float x2 = x1 * ch - y1 * sh;
         float y2 = x1 * sh + y1 * ch;
         
@@ -215,7 +226,8 @@ void BathymetryProcessor::processCUDAPipeline(const usv_msgs::msg::MBESPing::Sha
     motion.roll = current_roll_;
     motion.pitch = current_pitch_;
     motion.heave = current_heave_;
-    motion.heading = current_yaw_;
+    // Yaw rotation of the across-track swath is applied in launch_svp_correction
+    motion.heading = 0.0f;
     
     cuda::launch_motion_compensation(d_input_beams_, d_output_beams_, motion, 
                                       num_beams, cuda_stream_);
@@ -233,7 +245,7 @@ void BathymetryProcessor::processCUDAPipeline(const usv_msgs::msg::MBESPing::Sha
     }));
     
     cuda::launch_svp_correction(d_output_beams_, d_points_, svp, d_position_, 
-                                 num_beams, cuda_stream_);
+                                 num_beams, current_yaw_, cuda_stream_);
     
     cuda::launch_outlier_filter(d_points_, d_valid_mask_, num_beams, 
                                  params_.outlier_threshold_sigma, cuda_stream_);

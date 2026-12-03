@@ -29,6 +29,8 @@ struct ProcessingParams {
     float grid_resolution = 0.5f;
     int grid_width = 1000;
     int grid_height = 1000;
+    float grid_origin_x = 0.0f;
+    float grid_origin_y = 0.0f;
 };
 
 class BathymetryProcessor {
@@ -73,6 +75,7 @@ private:
     float current_pitch_ = 0.0f;
     float current_yaw_ = 0.0f;
     float current_heave_ = 0.0f;
+    bool has_mru_ = false;
     
     pcl::PointCloud<pcl::PointXYZI>::Ptr point_cloud_;
     std::vector<float> grid_depths_;

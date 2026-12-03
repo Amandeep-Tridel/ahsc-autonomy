@@ -12,6 +12,7 @@ def generate_launch_description():
     use_sim_time = LaunchConfiguration("use_sim_time")
     enable_ardupilot = LaunchConfiguration("enable_ardupilot")
     use_direct_thrusters = LaunchConfiguration("use_direct_thrusters")
+    enable_necklink = LaunchConfiguration("enable_necklink")
 
     ekf_params = PathJoinSubstitution(
         [FindPackageShare("usv_navigation"), "config", "ekf_params.yaml"]
@@ -25,6 +26,7 @@ def generate_launch_description():
             DeclareLaunchArgument("use_sim_time", default_value="true"),
             DeclareLaunchArgument("enable_ardupilot", default_value="true"),
             DeclareLaunchArgument("use_direct_thrusters", default_value="false"),
+            DeclareLaunchArgument("enable_necklink", default_value="false"),
             Node(
                 package="usv_vrx_integration",
                 executable="vrx_topic_bridge_node",
@@ -65,6 +67,14 @@ def generate_launch_description():
                 package="usv_safety",
                 executable="safety_monitor_node",
                 name="safety_monitor",
+                parameters=[{"use_sim_time": use_sim_time}],
+                output="screen",
+            ),
+            Node(
+                package="usv_vrx_integration",
+                executable="necklink_reflex_node",
+                name="necklink_reflex_node",
+                condition=IfCondition(enable_necklink),
                 parameters=[{"use_sim_time": use_sim_time}],
                 output="screen",
             ),
