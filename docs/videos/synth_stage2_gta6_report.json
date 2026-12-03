@@ -1,0 +1,45 @@
+{
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "dtype": "torch.bfloat16",
+  "dataset_sim2real": {
+    "frames_restyled": 60,
+    "wall_sec": 35.19,
+    "mean_bbox_edge_lock_f1": 0.6163,
+    "horizon_y_median_err_px_raw": 4.5,
+    "horizon_y_median_err_px_gta6": 10.48,
+    "horizon_roll_median_err_deg_raw": 0.25,
+    "horizon_roll_median_err_deg_gta6": 0.6,
+    "coco_yolo11m_vessel_gt_count": 115,
+    "coco_yolo11m_vessel_recall_raw_pct": 49.57,
+    "coco_yolo11m_vessel_recall_gta6_pct": 72.17,
+    "coco_yolo11m_vessel_mean_iou_raw": 0.8586,
+    "coco_yolo11m_vessel_mean_iou_gta6": 0.7632,
+    "showcase_samples": {
+      "golden_hour_glare": "frame_0000_golden_hour_glare_ss2",
+      "tropical_noon_chop": "frame_0001_tropical_noon_chop_ss2",
+      "monsoon_overcast_rain": "frame_0002_monsoon_overcast_rain_ss4",
+      "coastal_fog_dawn": "frame_0003_coastal_fog_dawn_ss1",
+      "dusk_harbour_twilight": "frame_0004_dusk_harbour_twilight_ss2",
+      "night_harbour_navlights": "frame_0005_night_harbour_navlights_ss3"
+    }
+  },
+  "physics_sequence_video": {
+    "frames": 60,
+    "mp4_bytes": 1303888,
+    "wall_sec": 120.6,
+    "necklink_peak_loom": 0.046,
+    "necklink_modes": [
+      "CRUISE_HOME",
+      "DODGE_LOOM"
+    ],
+    "necklink_cervical_wire_hex": "24390033",
+    "nltp_fec_recovery_pct": 100.0
+  },
+  "vrx_seatrial_gta6_video": {
+    "frames": 60,
+    "source_start_frame": 864,
+    "mp4_bytes": 526272,
+    "wall_sec": 114.61
+  },
+  "yolo_bundle_bytes": 7251095
+}

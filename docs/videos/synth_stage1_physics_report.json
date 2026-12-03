@@ -1,0 +1,46 @@
+{
+  "dataset": {
+    "backend": "CUDA:NVIDIA A100-SXM4-40GB",
+    "frames_rendered": 60,
+    "wall_sec": 274.63,
+    "total_labeled_objects": 239,
+    "class_counts": {
+      "Navigation Buoy": 38,
+      "Commercial Ship / Ferry": 45,
+      "Motor / Fishing Craft": 32,
+      "Sailing Vessel / Yacht": 38,
+      "Human / Swimmer in Water": 37,
+      "Windsurf / SUP / Rescue Board": 49
+    },
+    "domains": [
+      "coastal_fog_dawn",
+      "dusk_harbour_twilight",
+      "golden_hour_glare",
+      "monsoon_overcast_rain",
+      "night_harbour_navlights",
+      "tropical_noon_chop"
+    ],
+    "sea_states": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "roll_range_deg": [
+      -4.73,
+      6.58
+    ],
+    "pitch_range_deg": [
+      -2.96,
+      8.72
+    ]
+  },
+  "sequence": {
+    "backend": "CUDA:NVIDIA A100-SXM4-40GB",
+    "frames_rendered": 90,
+    "fps": 20.0,
+    "duration_sec": 4.5,
+    "sea_state": 3,
+    "wall_sec": 258.2
+  }
+}
