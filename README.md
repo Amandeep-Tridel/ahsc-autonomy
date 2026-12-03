@@ -5,6 +5,7 @@
 [![Virtual RobotX (VRX)](https://img.shields.io/badge/Sim-Gazebo%20%7C%20VRX-FF6F00)](https://robotx.org/)
 [![YOLOv11m Marine Vision](https://img.shields.io/badge/Perception-YOLOv11m%20%2B%20COLREGs-10B981)](perception/README.md)
 [![CUDA Bathymetry](https://img.shields.io/badge/Bathymetry-CUDA%20CUBE%20QC-76B900)](ros2_ws/src/usv_bathymetry)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Amandeep-Tridel/ahsc-autonomy/blob/main/notebooks/AHSC_VRX_Colab_Build_and_SITL.ipynb)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Unified autonomy, navigation, marine perception, simulation, and systems-engineering repository for an **Autonomous Hydrographic Survey Craft (AHSC)** — a `< 6 m` series-hybrid catamaran with twin rim-drive electric pods engineered for IHO S-44 nearshore and harbour bathymetric surveying.
@@ -88,7 +89,7 @@ graph LR
 
 ### Verified Colab Sea-Trial, CUDA & SITL Benchmarks (Ubuntu 24.04 / ROS 2 Jazzy / Gazebo Harmonic)
 
-Reproducible end-to-end build, simulation, and telemetry verification notebook: [`notebooks/AHSC_VRX_Colab_Build_and_SITL.ipynb`](notebooks/AHSC_VRX_Colab_Build_and_SITL.ipynb)
+Reproducible end-to-end build, simulation, and telemetry verification notebook: [`notebooks/AHSC_VRX_Colab_Build_and_SITL.ipynb`](notebooks/AHSC_VRX_Colab_Build_and_SITL.ipynb) [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Amandeep-Tridel/ahsc-autonomy/blob/main/notebooks/AHSC_VRX_Colab_Build_and_SITL.ipynb)
 
 | Benchmark | Configuration | Measured Result |
 |---|---|---|
