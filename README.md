@@ -86,6 +86,19 @@ graph LR
 
 *(Weight checkpoints are tracked separately in [`perception/weights/README.md`](perception/weights/README.md) to keep the Git repository lightweight.)*
 
+### Verified Colab Sea-Trial, CUDA & SITL Benchmarks (Ubuntu 24.04 / ROS 2 Jazzy / Gazebo Harmonic)
+
+Reproducible end-to-end build, simulation, and telemetry verification notebook: [`notebooks/AHSC_VRX_Colab_Build_and_SITL.ipynb`](notebooks/AHSC_VRX_Colab_Build_and_SITL.ipynb)
+
+| Benchmark | Configuration | Measured Result |
+|---|---|---|
+| **Full VRX Sea Trial (3-Leg + Crossing Vessel + RTB)** | Colab `G4` (RTX PRO 6000 Blackwell, OGRE 2 EGL) · Fossen LOS + clustered COLREGs (`88°` hysteresis) | **`7/7` WPs** (`309.184 m` path), **`0.0%` stutter**, `1.759 m` clear-leg XTE RMS, `6.199 m` min CPA, `0` E-stops |
+| **CUDA Bathymetry (`usv_bathymetry`)** | `nvcc` 13.0 (`bathymetry_kernels.cu`) · yaw-rotated 512-beam swath | **`88.093%`** grid coverage (`353,280` pts) in sea trial; **`0.12 ms` mean ping** (`4.27M` kernel beams/s) |
+| **ArduPilot SITL + MAVROS2 + `ardupilot_gazebo`** | `ardurover` (`motorboat` & `JSON:127.0.0.1`) + `libArduPilotPlugin.so` | Armed `GUIDED`, `SERVO1 [1449–1672]` / `SERVO3 [1450–1597]`, `12.873 m` GPS motion, `EMERGENCY_STOP → HOLD` |
+| **NeckLink CNS & NLTP Link (`necklink_reflex_node`)** | `necklink-cns` (`v3.0.1`, `usv_t200`) + `pynltp` (`v1.6.1` `RS(12,8)` Cauchy FEC) | **`1,400`** closed-loop reflex steps (`53000018`); **`2,052 / 2,076` (`98.84%`)** packet recovery at 15% loss |
+
+![VRX Sea Trial Telemetry Summary](docs/assets/sea_trial_telemetry_summary.png)
+
 ---
 
 ## Quick Start

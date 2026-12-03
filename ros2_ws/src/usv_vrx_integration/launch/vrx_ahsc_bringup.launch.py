@@ -47,6 +47,10 @@ def generate_launch_description():
                 executable="ekf_node",
                 name="ekf_filter_node",
                 parameters=[ekf_params, {"use_sim_time": use_sim_time}],
+                remappings=[
+                    ("/odometry/filtered", "/usv/navigation/odometry"),
+                    ("/usv/sensors/imu", "/usv/sensors/imu/data"),
+                ],
                 output="screen",
             ),
             Node(
